@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a vulnerability
+    url: https://github.com/OWNER/REPOSITORY/security/advisories/new
+    about: Do not publish vulnerability details in a public issue.
+  - name: Questions and discussions
+    url: https://github.com/OWNER/REPOSITORY/discussions
+    about: Ask your questions here instead of opening an issue.

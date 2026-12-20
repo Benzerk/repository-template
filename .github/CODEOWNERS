@@ -1,0 +1,11 @@
+# Replace @OWNER with a GitHub user or team and uncomment the desired rules.
+# No code owners are assigned until these rules are uncommented.
+
+# Default owner
+# * @OWNER
+
+# GitHub configuration
+# /.github/ @OWNER
+
+# Documentation
+# /docs/ @OWNER

@@ -1,0 +1,53 @@
+name: Feature request
+description: Suggest a new feature.
+title: "Feature request - [Short description of the feature]"
+labels:
+  - enhancement
+body:
+  - type: textarea
+    id: user_story
+    attributes:
+      label: User story
+      description: Describe the feature request as a user story (e.g., "As a [role/persona], I want [goal/desire] so that [benefit/value]").
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance_criteria
+    attributes:
+      label: Acceptance criteria
+      description: List the acceptance criteria for this feature request.
+    validations:
+      required: false
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: How do you propose to solve the problem?
+    validations:
+      required: false
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: What other solutions did you consider?
+    validations:
+      required: false
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots
+      description: Include any relevant screenshots to help illustrate the feature request.
+    validations:
+      required: false
+
+  - type: textarea
+    id: additional_context
+    attributes:
+      label: Additional context
+      description: Add any other information or context about the feature request here.
+    validations:
+      required: false

@@ -1,0 +1,91 @@
+name: "Validate repository"
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.15"
+
+jobs:
+  validate:
+    name: "Validate files"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: "Checkout repository"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - name: "Setup Python"
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: .github/requirements.txt
+
+      - name: "Install validation tools"
+        run: python -m pip install -r .github/requirements.txt
+
+      - name: "Validate YAML"
+        run: yamllint .
+
+      - name: "Validate GitHub Actions workflows"
+        run: |
+          docker run --rm --volume "$PWD:/repo" --workdir /repo \
+            rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667  # v1.7.12
+
+      - name: "Validate JSON"
+        run: git ls-files -z '*.json' | xargs -0 -r check-json
+
+      - name: "Validate Markdown"
+        uses: DavidAnson/markdownlint-cli2-action@3ce8f712b5d8f31acd8e201be6d97e3d2bb23eb7  # v25.1.0
+        with:
+          globs: "**/*.md"
+
+      - name: "Validate links"
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8  # v2.9.0
+        with:
+          args: >-
+            --verbose
+            --no-progress
+            --root-dir "${{ github.workspace }}"
+            './**/*.md'
+
+      - name: "Validate trailing whitespace"
+        run: git grep -zIl '' | xargs -0 -r trailing-whitespace-fixer
+
+      - name: "Validate final newlines"
+        run: git grep -zIl '' | xargs -0 -r end-of-file-fixer
+
+      - name: "Detect merge conflicts"
+        run: git grep -zIl '' | xargs -0 -r check-merge-conflict
+
+      - name: "Detect private keys"
+        run: git grep -zIl '' | xargs -0 -r detect-private-key
+
+      - name: "Detect large files"
+        run: git ls-files -z | xargs -0 -r check-added-large-files
+
+      - name: "Detect case conflicts"
+        run: git ls-files -z | xargs -0 -r check-case-conflict
+
+      - name: "Detect mixed line endings"
+        run: git grep -zIl '' | xargs -0 -r mixed-line-ending --fix=no
+
+      - name: "Check shebang scripts are executable"
+        run: git grep -zIl '' | xargs -0 -r check-shebang-scripts-are-executable
+
+      - name: "Detect broken symlinks"
+        run: git ls-files -z | xargs -0 -r check-symlinks
