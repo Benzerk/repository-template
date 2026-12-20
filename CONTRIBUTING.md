@@ -53,3 +53,4 @@ docs: update installation instructions
 - Link related issues.
 - Ensure all CI checks pass.
 - Request a review before merging.
+- Merge with **squash merge** only. The squashed commit message is taken from the PR title, so the PR title must follow Conventional Commits (for example `feat: add configuration management`).
