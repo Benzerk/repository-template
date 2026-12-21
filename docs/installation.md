@@ -33,9 +33,14 @@ You can use the SSH clone URL instead if you have configured GitHub SSH access.
 Configure the ruleset in GitHub under **Settings > Rules > Rulesets**. Apply it to the default branch and use the following expected result:
 
 - Require a pull request before merging.
-- Require the **Validate files** status check, plus **ShellCheck** and **CodeQL** if you keep those workflows. A status check appears in the list only after its workflow has run once.
+- Require the **Validate files** and **Validate PR title** status checks, plus **ShellCheck** and **CodeQL** if you keep those workflows. A status check appears in the list only after its workflow has run once.
 - Require branches to be up to date before merging.
 - Include administrators, and disallow force pushes and branch deletion.
+
+Configure the merge method under **Settings > General > Pull Requests**:
+
+- Enable **Allow squash merging** and disable merge commits and rebase merging.
+- Set the default commit message for squash merges to **Pull request title**, so the PR title becomes the commit message on `main`.
 
 These settings make a pull request merge impossible when a required check fails or is missing. Without them, workflows report problems but do not prevent merging.
 
@@ -53,6 +58,7 @@ the policy in its GitHub settings or in that organization's GitOps repository.
 Push your changes and open a pull request targeting `main` (or your configured default branch). Confirm that the required workflows run with green checks:
 
 - **Validate files** verifies YAML, GitHub Actions syntax, JSON, Markdown, links, formatting, merge conflicts and private-key patterns.
+- **Validate PR title** verifies that the pull request title follows Conventional Commits, because it becomes the commit message on squash merge.
 - **Lint Shell scripts** runs when ShellCheck is retained.
 - **Analyze actions** runs CodeQL against GitHub Actions and can be extended for supported project languages.
 - Project-specific build and test jobs should be added and required separately.
